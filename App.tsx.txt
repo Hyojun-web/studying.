@@ -1,0 +1,95 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import Header from './components/Header';
+import RaceTrack from './components/RaceTrack';
+import Controls from './components/Controls';
+import WinnerModal from './components/WinnerModal';
+import { HorseId, GameStatus, CalculationResult } from './types';
+
+// --- MAIN APP COMPONENT ---
+const App: React.FC = () => {
+  const WINNING_DISTANCE = 3.0;
+  const initialPositions: Record<HorseId, number> = { A: 0, B: 0, C: 0 };
+
+  const [horsePositions, setHorsePositions] = useState<Record<HorseId, number>>(initialPositions);
+  const [selectedHorse, setSelectedHorse] = useState<HorseId>('A');
+  const [num1, setNum1] = useState('');
+  const [num2, setNum2] = useState('');
+  const [userSum, setUserSum] = useState('');
+  const [gameStatus, setGameStatus] = useState<GameStatus>('playing');
+  const [winner, setWinner] = useState<HorseId | null>(null);
+  const [lastResult, setLastResult] = useState<CalculationResult>('none');
+
+  const handleMove = useCallback(() => {
+    if (gameStatus === 'won') return;
+
+    const n1 = parseFloat(num1) || 0;
+    const n2 = parseFloat(num2) || 0;
+    const uSum = parseFloat(userSum) || 0;
+
+    const correctSum = Math.round((n1 + n2) * 100) / 100;
+    const isCorrect = correctSum === uSum;
+
+    if (isCorrect) {
+      setLastResult('correct');
+      setHorsePositions(prev => {
+        const newPosition = Math.min(WINNING_DISTANCE, prev[selectedHorse] + correctSum);
+        return { ...prev, [selectedHorse]: newPosition };
+      });
+      // Clear inputs for the next round as a UX improvement
+      setNum1('');
+      setNum2('');
+      setUserSum('');
+    } else {
+      setLastResult('incorrect');
+    }
+  }, [num1, num2, userSum, selectedHorse, gameStatus]);
+
+  const handleReset = useCallback(() => {
+    setHorsePositions(initialPositions);
+    setSelectedHorse('A');
+    setNum1('');
+    setNum2('');
+    setUserSum('');
+    setGameStatus('playing');
+    setWinner(null);
+    setLastResult('none');
+  }, []);
+
+  useEffect(() => {
+    if (gameStatus === 'playing') {
+      for (const horseId in horsePositions) {
+        if (horsePositions[horseId as HorseId] >= WINNING_DISTANCE) {
+          setWinner(horseId as HorseId);
+          setGameStatus('won');
+          break;
+        }
+      }
+    }
+  }, [horsePositions, gameStatus]);
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 font-sans text-gray-800">
+      <div className="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8 space-y-8">
+        <Header />
+        <RaceTrack positions={horsePositions} />
+        <Controls
+          selectedHorse={selectedHorse}
+          setSelectedHorse={setSelectedHorse}
+          num1={num1}
+          setNum1={setNum1}
+          num2={num2}
+          setNum2={setNum2}
+          userSum={userSum}
+          setUserSum={setUserSum}
+          onMove={handleMove}
+          lastResult={lastResult}
+          disabled={gameStatus === 'won'}
+          onReset={handleReset}
+        />
+      </div>
+      {winner && <WinnerModal winner={winner} onReset={handleReset} />}
+    </div>
+  );
+};
+
+export default App;

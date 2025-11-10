@@ -1,0 +1,12 @@
+import React from 'react';
+
+const Header: React.FC = () => {
+    return (
+        <div className="text-center">
+            <h1 className="text-3xl md:text-4xl font-bold text-indigo-600">소수 덧셈 멀리뛰기</h1>
+            <p className="mt-2 text-gray-600 text-base">소수 덧셈 문제를 풀어서 여러분의 말을 결승선까지 이동시키세요!</p>
+        </div>
+    );
+};
+
+export default Header;

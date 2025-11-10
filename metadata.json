@@ -1,0 +1,5 @@
+{
+  "name": "소수 덧셈 멀리뛰기",
+  "description": "An educational game where users solve decimal addition problems to move their person forward on a race track. The first person to reach or pass the 3.0m mark wins.",
+  "requestFramePermissions": []
+}

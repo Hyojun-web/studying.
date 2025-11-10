@@ -1,0 +1,29 @@
+import React from 'react';
+import { HorseId } from '../types';
+
+interface WinnerModalProps {
+  winner: HorseId;
+  onReset: () => void;
+}
+
+const WinnerModal: React.FC<WinnerModalProps> = ({ winner, onReset }) => {
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-md w-full transform transition-all scale-100">
+        <div className="text-6xl mb-4">🏆</div>
+        <h2 className="text-3xl font-bold text-gray-800">우승!</h2>
+        <p className="mt-2 text-xl text-gray-600">
+          <span className="font-bold text-indigo-600">Team {winner}</span>가 경주에서 승리했습니다!
+        </p>
+        <button
+          onClick={onReset}
+          className="mt-8 w-full px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          다시 플레이하기
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default WinnerModal;
